@@ -67,7 +67,7 @@ body:not(.adm) .ad{display:none!important}
 
 <div class="bx"><h2>بيانات المتابعة</h2>
 <small class="l">الفني القائم بالصيانة (اختياري)</small><div id="techw"></div>
-<div class="row"><div><small class="l">التاريخ</small><input id="dt" type="date"></div><div><small class="l">رقم الواصل</small><input id="rc" placeholder="اكتب رقم الواصل" autocomplete="off"></div></div>
+<div class="row"><div><small class="l">التاريخ</small><input id="dt" type="date"></div><div><small class="l">رقم الإيصال</small><input id="rc" placeholder="اكتب رقم الإيصال" autocomplete="off"></div></div>
 <small class="l">نوع التقرير</small>
 <div class="chips" id="t1"></div>
 <small class="l">الملخص الحالي</small><textarea id="nw" placeholder="اكتب اللي حصل في الزيارة"></textarea>
@@ -154,11 +154,11 @@ const sm=(l,v,c)=>'<div class="sm'+(c?' '+c:'')+'"><small>'+l+'</small>'+esc(v||
 function cardR(){const c=cur,nm=CU||'—';
  $('card').innerHTML='<div class="ch"><div class="cn"><b>م. هاني حسن للمصاعد</b><span>Hany Hassan Elevators</span></div><img src="'+LOGO+'" alt=""></div>'+
  '<div class="cb"><span>كارت متابعة صيانة</span><span>رقم '+(qn||nextNo())+'</span></div>'+
- '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—')+f('رقم الواصل',S.rcpt||'—')+'</div>'+
+ '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—')+f('رقم الإيصال',S.rcpt||'—')+'</div>'+
  sm('الملخص الحالي',S.now,'n')+
  '<div class="cg">'+f('المتابعة التالية',S.ntype||'—')+f('تاريخها',dm(S.ndate)||'—')+'</div>'+
  '<div class="cf">أُعدّ بواسطة: '+esc(nm)+' | '+stamp()+'</div>'}
-function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'رقم الواصل: '+(S.rcpt||'—'),'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
+function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'رقم الإيصال: '+(S.rcpt||'—'),'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
 $('dt').onchange=()=>{S.date=$('dt').value;sv();cardR()};$('nd').onchange=()=>{S.ndate=$('nd').value;sv();cardR()};
 $('nw').oninput=()=>{S.now=$('nw').value;sv();cardR()};
 $('rc').oninput=()=>{S.rcpt=$('rc').value;sv();cardR()};
