@@ -52,6 +52,8 @@ body:not(.adm) .ad{display:none!important}
 #card .sm.n{border-right-color:var(--g);background:#eaf6ec;box-shadow:inset 0 0 0 1000px #eaf6ec}
 #card .sm small{display:block;color:#5d6662;font-size:11px}
 #card .cf{margin-top:8px;padding:8px 12px;font-size:11px;color:#555;border-top:3px solid var(--r);box-shadow:0 -5px 0 var(--g)}
+.mapb{display:inline-block;background:#1a7f4b;color:#fff!important;text-decoration:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700}
+#card .loc{grid-column:1/3;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#card .loc small{font-size:11px;color:#5d6662;width:100%}
 @media print{body{background:#fff}.wrap>*:not(#cw){display:none!important}#cw{border:0;padding:0;margin:0}#card{border:0}@page{size:A5;margin:8mm}}
 </style>
 </head>
@@ -88,6 +90,7 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">اسم العميل</small><input id="xn">
 <small class="l">العنوان</small><input id="xa">
 <small class="l">التليفون (لو أكتر من رقم افصل بمسافة)</small><input id="xp" inputmode="tel" dir="ltr">
+<small class="l">لينك اللوكيشن (Google Maps) - اختياري</small><input id="xm" dir="ltr" placeholder="https://maps.app.goo.gl/...">
 <button id="xadd" style="margin-top:8px;width:100%">إضافة العميل</button>
 <div id="xlist" class="res"></div></div>
 <div class="bx ad"><h2>تعديل أو حذف عميل</h2>
@@ -98,6 +101,7 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">الاسم</small><input id="en">
 <small class="l">العنوان</small><input id="ea">
 <small class="l">التليفون (افصل بمسافة)</small><input id="ep" dir="ltr">
+<small class="l">لينك اللوكيشن (سيبه فاضي لو مفيش)</small><input id="em" dir="ltr" placeholder="https://maps.app.goo.gl/...">
 <div class="row" style="margin-top:8px"><button id="esv">حفظ التعديل</button><button class="r" id="edl">حذف العميل</button></div></div>
 <div id="dlist"></div></div>
 <div class="bx ad"><h2>المستخدمين</h2>
@@ -117,6 +121,7 @@ const TY=['صيانة دورية','عطل','تحصيل','معاينة','انها
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/[\u064B-\u0652]/g,'');
 function rb(){C=C0.filter(x=>!DL.includes(x.c)).map(x=>MD[x.c]?Object.assign({},x,MD[x.c]):x).concat(X);NC=C.map(x=>norm(x.c+' '+x.n+' '+x.a+' '+(x.p||[]).map(y=>y[0]).join(' ')))}
+const mlink=v=>{const m=String(v||'').match(/https?:\/\/[^\s]+/);return m?m[0]:''};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=v=>{if(!v)return '';const[a,b,c]=v.split('-');return +c+'/'+(+b)+'/'+a};
@@ -144,7 +149,7 @@ function commit(){if(!cur){toast('اختار العميل الأول');return fa
 function chips(id,key){$(id).innerHTML=TY.map(t=>'<label><input type="radio" name="'+id+'" value="'+t+'"'+(S[key]===t?' checked':'')+'>'+t+'</label>').join('');
  $(id).querySelectorAll('input').forEach(i=>i.onchange=()=>{S[key]=i.value;sv();cardR()})}
 function pick(x){cur=x;$('q').value='';$('res').innerHTML='';sel();sv();cardR()}
-function sel(){$('selw').style.display=cur?'flex':'none';if(cur){$('ledc').textContent=cur.c;$('seln').textContent=cur.n;$('sela').textContent=cur.a+' · الخط '+cur.l;$('selp').innerHTML=(cur.p||[]).map(x=>'<a href="tel:'+x[0]+'">'+x[0]+(x[1]?' ('+esc(x[1])+')':'')+'</a>').join('')||'<small>مفيش رقم مسجل</small>'}}
+function sel(){$('selw').style.display=cur?'flex':'none';if(cur){$('ledc').textContent=cur.c;$('seln').textContent=cur.n;$('sela').textContent=cur.a+' · الخط '+cur.l;$('selp').innerHTML=(cur.p||[]).map(x=>'<a href="tel:'+x[0]+'">'+x[0]+(x[1]?' ('+esc(x[1])+')':'')+'</a>').join('')||'<small>مفيش رقم مسجل</small>';if(cur.m)$('selp').innerHTML+='<a class="mapb" href="'+esc(cur.m)+'" target="_blank" rel="noopener">📍 افتح في الخرائط</a>'}}
 $('q').oninput=()=>{const w=norm($('q').value).split(/\s+/).filter(Boolean);if(!w.length){$('res').innerHTML='';return}
  let h='',k=0;for(let i=0;i<C.length&&k<8;i++){if(w.every(x=>NC[i].includes(x))){k++;h+='<div class="it" data-i="'+i+'"><b>'+C[i].c+'</b><span>'+esc(C[i].n)+'<br><small>'+esc(C[i].a)+'</small></span></div>'}}
  $('res').innerHTML=h||'<small class="l">مفيش نتائج</small>'};
@@ -154,11 +159,11 @@ const sm=(l,v,c)=>'<div class="sm'+(c?' '+c:'')+'"><small>'+l+'</small>'+esc(v||
 function cardR(){const c=cur,nm=CU||'—';
  $('card').innerHTML='<div class="ch"><div class="cn"><b>م. هاني حسن للمصاعد</b><span>Hany Hassan Elevators</span></div><img src="'+LOGO+'" alt=""></div>'+
  '<div class="cb"><span>كارت متابعة صيانة</span><span>رقم '+(qn||nextNo())+'</span></div>'+
- '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—')+f('رقم الإيصال',S.rcpt||'—')+'</div>'+
+ '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+((c&&c.m)?'<div class="f loc"><small>اللوكيشن</small><a class="mapb" href="'+esc(c.m)+'" target="_blank" rel="noopener">📍 افتح في الخرائط</a></div>':'')+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—')+f('رقم الإيصال',S.rcpt||'—')+'</div>'+
  sm('الملخص الحالي',S.now,'n')+
  '<div class="cg">'+f('المتابعة التالية',S.ntype||'—')+f('تاريخها',dm(S.ndate)||'—')+'</div>'+
  '<div class="cf">أُعدّ بواسطة: '+esc(nm)+' | '+stamp()+'</div>'}
-function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'رقم الإيصال: '+(S.rcpt||'—'),'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
+function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),...(c.m?['اللوكيشن: '+c.m]:[]),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'رقم الإيصال: '+(S.rcpt||'—'),'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
 $('dt').onchange=()=>{S.date=$('dt').value;sv();cardR()};$('nd').onchange=()=>{S.ndate=$('nd').value;sv();cardR()};
 $('nw').oninput=()=>{S.now=$('nw').value;sv();cardR()};
 $('rc').oninput=()=>{S.rcpt=$('rc').value;sv();cardR()};
@@ -178,10 +183,10 @@ function eSearch(){const w=norm($('eq').value).split(/\s+/).filter(Boolean);if(!
  let h='',k=0;for(let i=0;i<C.length&&k<8;i++){if(w.every(x=>NC[i].includes(x))){k++;h+='<div class="it" data-e="'+i+'"><b>'+C[i].c+'</b><span>'+esc(C[i].n)+'</span></div>'}}
  $('eres').innerHTML=h||'<small class="l">مفيش نتائج</small>'}
 $('eq').oninput=eSearch;
-$('eres').onclick=e=>{const d=e.target.closest('.it');if(!d)return;ec=C[+d.dataset.e];$('ef').style.display='block';$('ecode').textContent='الكود: '+ec.c;$('en').value=ec.n;$('ea').value=ec.a||'';$('ep').value=(ec.p||[]).map(x=>x[0]).join(' ');$('eres').innerHTML='';$('eq').value=''};
+$('eres').onclick=e=>{const d=e.target.closest('.it');if(!d)return;ec=C[+d.dataset.e];$('ef').style.display='block';$('ecode').textContent='الكود: '+ec.c;$('en').value=ec.n;$('ea').value=ec.a||'';$('ep').value=(ec.p||[]).map(x=>x[0]).join(' ');$('em').value=ec.m||'';$('eres').innerHTML='';$('eq').value=''};
 $('esv').onclick=()=>{if(!ec)return;const old=ec.p||[];
  const p=($('ep').value.match(/\d{8,}/g)||[]).map(v=>[v,(old.find(o=>o[0]===v)||[])[1]||'']);
- const patch={n:$('en').value.trim()||ec.n,a:$('ea').value.trim(),p};
+ const patch={n:$('en').value.trim()||ec.n,a:$('ea').value.trim(),p,m:mlink($('em').value)};
  const xi=X.findIndex(x=>x.c===ec.c);
  if(xi>=0)Object.assign(X[xi],patch);else MD[ec.c]=Object.assign(MD[ec.c]||{},patch);
  L('rptx',X);L('rptm',MD);rb();$('ef').style.display='none';ec=null;xR();toast('اتحفظ، انشر عشان يوصل للكل')};
@@ -203,8 +208,8 @@ document.addEventListener('click',e=>{const t=e.target;
 $('xadd').onclick=()=>{const c=$('xc').value.trim(),n=$('xn').value.trim();if(!/^\d{3,6}$/.test(c)||!n)return toast('اكتب الكود (أرقام) والاسم');
  if(C.some(x=>x.c===c))return toast('الكود ده موجود قبل كده');
  const p=($('xp').value.match(/\d{8,}/g)||[]).map(v=>[v,'']);
- const o={c,n,a:$('xa').value.trim(),l:$('xl').value.trim()||'—'};if(p.length)o.p=p;
- X.push(o);L('rptx',X);rb();xR();['xc','xl','xn','xa','xp'].forEach(i=>$(i).value='');toast('تمت الإضافة، انشر عشان توصل للكل')};
+ const o={c,n,a:$('xa').value.trim(),l:$('xl').value.trim()||'—'};if(p.length)o.p=p;const mm=mlink($('xm').value);if(mm)o.m=mm;
+ X.push(o);L('rptx',X);rb();xR();['xc','xl','xn','xa','xp','xm'].forEach(i=>$(i).value='');toast('تمت الإضافة، انشر عشان توصل للكل')};
 $('uadd').onclick=async()=>{const n=$('un').value.trim(),c=$('uc').value.trim();if(!n||c.length<6)return toast('الاسم وكود 6 على الأقل');
  const h=await sha(c);if(!h)return toast('المتصفح مش بيدعم التشفير هنا');
  UL.push({n,h});$('un').value='';$('uc').value='';uR();toast('تمت الإضافة، انشر عشان يتفعل')};
