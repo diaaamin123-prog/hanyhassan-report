@@ -67,7 +67,7 @@ body:not(.adm) .ad{display:none!important}
 
 <div class="bx"><h2>بيانات المتابعة</h2>
 <small class="l">الفني القائم بالصيانة (اختياري)</small><div id="techw"></div>
-<div class="row"><div><small class="l">التاريخ</small><input id="dt" type="date"></div></div>
+<div class="row"><div><small class="l">التاريخ</small><input id="dt" type="date"></div><div><small class="l">رقم الواصل</small><input id="rc" placeholder="اكتب رقم الواصل" autocomplete="off"></div></div>
 <small class="l">نوع التقرير</small>
 <div class="chips" id="t1"></div>
 <small class="l">الملخص الحالي</small><textarea id="nw" placeholder="اكتب اللي حصل في الزيارة"></textarea>
@@ -126,7 +126,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';set
 const sha=async s=>{try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('hh|'+s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}};
 let R=L('estremote'),CU='',cur=null,qn=0;
 let X=L('rptx')||[],DL=L('rptd')||[],MD=L('rptm')||{};rb();let ADM=false;try{ADM=sessionStorage.getItem('adm')==='1'}catch(e){}
-const S=Object.assign({type:'',ntype:'',date:today(),ndate:'',prev:'',now:''},L('rptdraft')||{});
+const S=Object.assign({rcpt:'',type:'',ntype:'',date:today(),ndate:'',prev:'',now:''},L('rptdraft')||{});
 if(S.cc)cur=C.find(x=>x.c===S.cc)||null;
 function gate(){const us=(R&&R.users)||[];let need=us.length>0&&!ADM;CU=ADM?'الأدمن':'';
  if(need){const c=L('estuser');const u=c&&us.find(x=>x.h===c.h);if(u){CU=u.n;need=false}}
@@ -154,21 +154,22 @@ const sm=(l,v,c)=>'<div class="sm'+(c?' '+c:'')+'"><small>'+l+'</small>'+esc(v||
 function cardR(){const c=cur,nm=CU||'—';
  $('card').innerHTML='<div class="ch"><div class="cn"><b>م. هاني حسن للمصاعد</b><span>Hany Hassan Elevators</span></div><img src="'+LOGO+'" alt=""></div>'+
  '<div class="cb"><span>كارت متابعة صيانة</span><span>رقم '+(qn||nextNo())+'</span></div>'+
- '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—',1)+'</div>'+
+ '<div class="cg">'+f('اسم العميل',c?c.n:'—',1)+f('الكود',c?c.c:'—')+f('الخط',c?c.l:'—')+f('العنوان',c?c.a:'—',1)+f('تليفون العميل',(c&&c.p&&c.p.length)?c.p.map(x=>x[0]).join(' - '):'—',1)+f('الفني القائم بالصيانة',S.tech||'—')+f('التاريخ',dm(S.date))+f('نوع التقرير',S.type||'—')+f('رقم الواصل',S.rcpt||'—')+'</div>'+
  sm('الملخص الحالي',S.now,'n')+
  '<div class="cg">'+f('المتابعة التالية',S.ntype||'—')+f('تاريخها',dm(S.ndate)||'—')+'</div>'+
  '<div class="cf">أُعدّ بواسطة: '+esc(nm)+' | '+stamp()+'</div>'}
-function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
+function text(){const c=cur||{};return ['*كارت متابعة صيانة – هاني حسن للمصاعد*','رقم: '+(qn||nextNo()),'العميل: '+(c.n||''),'الكود: '+(c.c||''),'العنوان: '+(c.a||''),'تليفون: '+((c.p||[]).map(x=>x[0]).join(' - ')),'الفني القائم بالصيانة: '+(S.tech||'—'),'التاريخ: '+dm(S.date),'نوع التقرير: '+S.type,'رقم الواصل: '+(S.rcpt||'—'),'','الملخص الحالي: '+S.now,'','المتابعة التالية: '+S.ntype+' '+dm(S.ndate),'','أُعدّ بواسطة: '+(CU||'—')+' | '+stamp()].join('\n')}
 $('dt').onchange=()=>{S.date=$('dt').value;sv();cardR()};$('nd').onchange=()=>{S.ndate=$('nd').value;sv();cardR()};
 $('nw').oninput=()=>{S.now=$('nw').value;sv();cardR()};
+$('rc').oninput=()=>{S.rcpt=$('rc').value;sv();cardR()};
 $('wa').onclick=()=>{if(!commit())return;const n=String((R&&R.wa)||'').replace(/\D/g,'');window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text()),'_blank')};
 $('cp').onclick=async()=>{if(!commit())return;try{await navigator.clipboard.writeText(text());toast('تم النسخ')}catch(e){toast('تعذر النسخ')}};
 $('pr').onclick=()=>{if(!commit())return;const old=document.title;document.title=(cur.c+' - '+cur.n).replace(/[\/:*?"<>|]/g,'-');const rs=()=>{document.title=old;removeEventListener('afterprint',rs)};addEventListener('afterprint',rs);print()};
-$('nw2').onclick=()=>{if(!confirm('بدء متابعة جديدة؟'))return;cur=null;qn=0;Object.assign(S,{type:'',ntype:'',date:today(),ndate:'',prev:'',now:'',cc:'',tech:''});fill();sel();gate();sv()};
+$('nw2').onclick=()=>{if(!confirm('بدء متابعة جديدة؟'))return;cur=null;qn=0;Object.assign(S,{rcpt:'',type:'',ntype:'',date:today(),ndate:'',prev:'',now:'',cc:'',tech:''});fill();sel();gate();sv()};
 $('ll').onclick=async()=>{const h=await sha($('lc').value.trim());const u=((R&&R.users)||[]).find(x=>x.h===h);if(!u)return toast('الكود غير صحيح');L('estuser',{h});$('lc').value='';gate()};
 $('lc').onkeydown=e=>{if(e.key==='Enter')$('ll').click()};
 $('lo').onclick=()=>{L('estuser',null);qn=0;gate()};
-function fill(){$('dt').value=S.date;$('nd').value=S.ndate;$('nw').value=S.now;chips('t1','type');chips('t2','ntype')}
+function fill(){$('dt').value=S.date;$('nd').value=S.ndate;$('nw').value=S.now;$('rc').value=S.rcpt||'';chips('t1','type');chips('t2','ntype')}
 const PIN_H=1743925552515080;
 const h53=(s,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 let UL=((R&&R.users)||[]).map(u=>({...u}));
