@@ -114,6 +114,7 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">رابط Google Apps Script</small><input id="shu" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec">
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="shon" type="checkbox" style="width:auto"> تفعيل الشيت المشترك لكل الفنيين</label>
 <button id="shs" style="width:100%;margin-top:8px">حفظ إعداد الشيت</button></div>
+<div class="bx ad"><h2>الفنيين</h2><div class="row"><input id="tn" placeholder="اسم الفني"><button id="tadd" style="flex:0 0 auto">إضافة</button></div><div id="tlist"></div></div>
 <div class="bx ad"><h2>نشر للجميع</h2>
 <small class="l">مشروع المقايسات على GitHub</small><input id="gh" dir="ltr">
 <small class="l">GitHub token</small><input id="tk" type="password" dir="ltr">
@@ -121,7 +122,7 @@ body:not(.adm) .ad{display:none!important}
 </div>
 <div id="shw" style="display:none;position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))"><div style="max-width:640px;margin:0 auto">
 <div class="bx" style="margin-top:0"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">شيت الصيانات – <span id="shm"></span></h2><button class="g" id="shx" style="flex:0 0 auto;padding:6px 12px">إغلاق</button></div><small class="l" id="shn"></small><input id="shq" type="search" placeholder="ابحث بالاسم أو الكود"></div>
-<div class="bx"><h2>صيانات كل مستخدم هذا الشهر</h2><div id="ucn"></div></div><div class="sg"><div class="bx"><h2>⏳ منتظرة (<span id="wc">0</span>)</h2><div class="sl" id="wl"></div></div><div class="bx"><h2>🟡 تمت ولم تُحصَّل (<span id="dc1">0</span>)</h2><div class="sl dn" id="dl1"></div></div><div class="bx"><h2>✅ تمت وتم التحصيل (<span id="dc2">0</span>)</h2><div class="sl dn" id="dl2"></div></div></div></div></div>
+<div class="bx"><h2>صيانات كل فني هذا الشهر</h2><div id="ucn"></div></div><div class="sg"><div class="bx"><h2>⏳ منتظرة (<span id="wc">0</span>)</h2><div class="sl" id="wl"></div></div><div class="bx"><h2>🟡 تمت ولم تُحصَّل (<span id="dc1">0</span>)</h2><div class="sl dn" id="dl1"></div></div><div class="bx"><h2>✅ تمت وتم التحصيل (<span id="dc2">0</span>)</h2><div class="sl dn" id="dl2"></div></div></div></div></div>
 <div id="imw" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;color:#fff"><img id="imi" alt="" style="max-width:100%;max-height:70vh;background:#fff"><div>اضغط مطولًا على الصورة واختار مشاركة أو حفظ</div><button class="g" id="imx">إغلاق</button></div>
 <div id="lock"><h1>كارت متابعة صيانة</h1><small>اكتب كود الدخول الخاص بك</small><input id="lc" type="password" dir="ltr" style="max-width:280px;text-align:center"><button id="ll" style="width:100%;max-width:280px">دخول</button><button class="g" id="la" style="width:100%;max-width:280px">دخول الأدمن</button></div>
 <div class="toast" id="toast"></div>
@@ -148,8 +149,7 @@ function gate(){const us=(R&&R.users)||[];let need=us.length>0&&!ADM;CU=ADM?'ا�
  if(need){const c=L('estuser');const u=c&&us.find(x=>x.h===c.h);if(u){CU=u.n;need=false}}
  $('lock').style.display=need?'flex':'none';
  $('lo').style.display=(CU&&!ADM)?'':'none';$('who').textContent=CU?'مسجّل الدخول: '+CU:'';
- $('techw').innerHTML='<input id="ts" placeholder="اسم الفني أو الفنيين (اختياري)" value="'+esc(S.tech||'')+'">';
- $('ts').onchange=$('ts').oninput=()=>{S.tech=$('ts').value;sv();cardR()};
+ techR();
  cardR()}
 function sv(){S.cc=cur?cur.c:'';L('rptdraft',S)}
 const cnt=()=>L('rptcnt')||{};
@@ -209,7 +209,7 @@ function dR(){$('dlist').innerHTML=DL.length?'<small class="l">المحذوفي�
 $('dlist').onclick=e=>{const d=e.target.closest('[data-rs]');if(!d)return;DL=DL.filter(x=>x!==d.dataset.rs);L('rptd',DL);rb();dR()};
 function xR(){$('xlist').innerHTML=X.map((x,i)=>'<div class="it"><b>'+esc(x.c)+'</b><span>'+esc(x.n)+'</span><button class="r" style="padding:4px 10px" data-dx="'+i+'">حذف</button></div>').join('')||'<small class="l">مفيش عملاء مضافين</small>'}
 function uR(){$('ulist').innerHTML=UL.map((u,i)=>'<div class="it"><span>'+esc(u.n)+'</span><button class="r" style="padding:4px 10px" data-du="'+i+'">حذف</button></div>').join('')||'<small class="l">مفيش مستخدمين</small>'}
-function admR(){document.body.classList.toggle('adm',ADM);$('adm').textContent=ADM?'🔓':'🔒';xR();uR();dR()}
+function admR(){document.body.classList.toggle('adm',ADM);$('adm').textContent=ADM?'🔓':'🔒';xR();uR();dR();tR()}
 function setAdm(v){ADM=v;try{sessionStorage.setItem('adm',v?'1':'0')}catch(e){}if(v)UL=((R&&R.users)||[]).map(u=>({...u}));admR();gate()}
 $('adm').onclick=()=>{if(ADM)return setAdm(false);const p=prompt('اكتب الرقم السري للأدمن');if(p===null)return;if(h53(p.trim())===PIN_H)setAdm(true);else toast('الرقم غير صحيح')};
 $('la').onclick=()=>$('adm').onclick();
@@ -237,10 +237,10 @@ $('pub').onclick=async()=>{const repo=$('gh').value.trim(),tok=$('tk').value.tri
   const g1=await fetch(api('prices.json'),{headers:hd});if(!g1.ok)throw new Error('read prices '+g1.status);
   const j1=await g1.json();const d=JSON.parse(ub(j1.content));d.users=UL;await put('prices.json',d,j1.sha);
   const g2=await fetch(api('customers.json'),{headers:hd});if(!g2.ok&&g2.status!==404)throw new Error('read customers '+g2.status);
-  await put('customers.json',{list:X,del:DL,mod:MD,sh:SH},g2.ok?(await g2.json()).sha:undefined);
+  await put('customers.json',{list:X,del:DL,mod:MD,sh:SH,tl:TL},g2.ok?(await g2.json()).sha:undefined);
   R=Object.assign({},d);L('estremote',R);toast('تم النشر، يظهر للكل خلال دقيقة أو اتنين')
  }catch(e){alert('فشل النشر: '+e.message+'\nتأكد من اسم المشروع والـ token وصلاحيته Contents: Read and write')}};
-let SH=L('rptsh')||{url:'',on:false},RD=L('rptrd')||[];
+let TL=L('rpttl')||[],SH=L('rptsh')||{url:'',on:false},RD=L('rptrd')||[];
 const ym=()=>today().slice(0,7);
 const shOn=()=>!!SH.on&&/^https:\/\//.test(SH.url||'');
 function logDone(){if(!cur)return;const r={m:ym(),c:cur.c,n:cur.n,tech:S.tech||'',by:CU||'—',type:S.type||'',rc:S.rcpt||'',col:!!S.col,no:qn,ts:stamp(),t:Date.now()};
@@ -253,8 +253,8 @@ function shRender(){const q=norm($('shq').value).split(/\s+/).filter(Boolean),m=
  (shOn()?RD.concat(L('rptpend')||[]):(L('rptdone')||[])).filter(x=>x.m===m).forEach(x=>{dm2[x.c]=x});
  const ok=(c,n)=>{const t=norm(c+' '+n);return q.every(w=>t.includes(w))},e='<small class="l">مفيش</small>';
  const w=C.filter(x=>!dm2[x.c]),dn=Object.values(dm2).reverse(),isC=r=>r.col||['y','w'].includes((CM[r.c]||{}).bt),d1=dn.filter(r=>!isC(r)),d2=dn.filter(isC);
- const it=(r,b)=>'<div class="it"><span><b>'+esc(r.c)+'</b> '+esc(r.n)+'</span><small>'+esc(r.by&&r.by!=='—'?r.by:'')+(r.tech?' · '+esc(r.tech):'')+'</small><small>'+esc(r.ts||'')+'</small>'+(ADM?'<span class="ab"><button class="r" data-del="'+esc(r.c)+'">حذف</button>'+(b?'<button data-col="'+esc(r.c)+'">✓ تحصيل</button>':'')+'</span>':'')+'</div>';
- const cn={};dn.forEach(r=>{const k=r.by||'—';cn[k]=(cn[k]||0)+1});
+ const it=(r,b)=>'<div class="it"><span><b>'+esc(r.c)+'</b> '+esc(r.n)+'</span><small>'+(r.tech?'الفني: '+esc(r.tech):'')+'</small><small>'+esc(r.ts||'')+'</small>'+(ADM?'<span class="ab"><button class="r" data-del="'+esc(r.c)+'">حذف</button>'+(b?'<button data-col="'+esc(r.c)+'">✓ تحصيل</button>':'')+'</span>':'')+'</div>';
+ const cn={};dn.forEach(r=>{const ts=(r.tech||'').split(' - ').filter(Boolean);(ts.length?ts:['غير محدد']).forEach(k=>{cn[k]=(cn[k]||0)+1})});
  $('ucn').innerHTML=Object.entries(cn).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span class="chp">'+esc(k)+' <b>'+v+'</b></span>').join('')||'<small class="l">لسه مفيش صيانات</small>';
  $('wc').textContent=w.length;$('dc1').textContent=d1.length;$('dc2').textContent=d2.length;
  $('wl').innerHTML=w.filter(x=>ok(x.c,x.n)).map(x=>'<div class="it"><span><b>'+esc(x.c)+'</b> '+esc(x.n)+'</span></div>').join('')||e;
@@ -280,9 +280,16 @@ $('shx').onclick=()=>{$('shw').style.display='none'};$('shq').oninput=shRender;
 $('shu').value=SH.url||'';$('shon').checked=!!SH.on;
 $('shs').onclick=()=>{const u=$('shu').value.trim(),on=$('shon').checked;if(on&&!/^https:\/\//.test(u))return toast('اكتب رابط الشيت الأول');SH={url:u,on};L('rptsh',SH);toast('اتحفظ، انشر عشان يوصل لكل الفنيين');flush()};
 addEventListener('online',flush);flush();
+function techR(){const w=$('techw');if(!TL.length){w.innerHTML='<input id="ts" placeholder="اسم الفني أو الفنيين (اختياري)" value="'+esc(S.tech||'')+'">';$('ts').oninput=()=>{S.tech=$('ts').value;sv();cardR()};return}
+ const sl=(S.tech||'').split(' - ').filter(Boolean);
+ w.innerHTML='<div class="chips">'+TL.map(t=>'<label><input type="checkbox" value="'+esc(t)+'"'+(sl.includes(t)?' checked':'')+'>'+esc(t)+'</label>').join('')+'</div>';
+ w.querySelectorAll('input').forEach(i=>i.onchange=()=>{S.tech=[...w.querySelectorAll('input:checked')].map(x=>x.value).join(' - ');sv();cardR()})}
+function tR(){$('tlist').innerHTML=TL.map((t,i)=>'<div class="it"><span>'+esc(t)+'</span><button class="r" style="padding:4px 10px" data-dt="'+i+'">حذف</button></div>').join('')||'<small class="l">مفيش فنيين</small>'}
+$('tadd').onclick=()=>{const n=$('tn').value.trim();if(!n)return;if(TL.includes(n))return toast('الاسم موجود');TL.push(n);L('rpttl',TL);$('tn').value='';tR();techR();toast('اتضاف، انشر عشان يوصل للكل')};
+document.addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.dt;if(i!=null){TL.splice(+i,1);L('rpttl',TL);tR();techR()}});
 admR();fill();sel();gate();
 fetch(location.origin+'/hanyhassan/prices.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items){R=d;L('estremote',d);gate()}}).catch(()=>{});
-fetch(location.origin+'/hanyhassan/customers.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.list&&!ADM){if(d.sh){SH=d.sh;L('rptsh',SH);flush()}X=d.list;DL=d.del||[];MD=d.mod||{};L('rptx',X);L('rptd',DL);L('rptm',MD);rb();xR()}}).catch(()=>{});
+fetch(location.origin+'/hanyhassan/customers.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.list&&!ADM){if(d.sh){SH=d.sh;L('rptsh',SH);flush()}if(d.tl){TL=d.tl;L('rpttl',TL);techR()}X=d.list;DL=d.del||[];MD=d.mod||{};L('rptx',X);L('rptd',DL);L('rptm',MD);rb();xR()}}).catch(()=>{});
 </script>
 </body>
 </html>
