@@ -251,6 +251,8 @@ async function flush(){if(fl||!shOn())return;fl=true;fe='';try{let p=L('rptpend'
  try{const r=await fetch(SH.url,{method:'POST',headers:{'Content-Type':'text/plain'},body}),t=(await r.text()).trim();if(t!=='ok'){fe='رد غريب من الجدول عند الإرسال';break}}
  catch(e){try{await fetch(SH.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body})}catch(x){fe='مفيش نت، هيتبعت لاحقًا';break}}
  p.shift();L('rptpend',p)}}finally{fl=false}}
+function jget(u){return new Promise((ok,no)=>{const n='jp'+Date.now(),sc=document.createElement('script'),end=()=>{clearTimeout(tm);delete window[n];sc.remove()},tm=setTimeout(()=>{end();no(new Error('انتهت المهلة'))},15000);
+ window[n]=d=>{end();ok(d)};sc.onerror=()=>{end();no(new Error('الرد مش من الجدول، اتأكد إن الرابط آخره /exec والوصول "أي شخص"'))};sc.src=u+'&cb='+n+'&v='+Date.now();document.head.appendChild(sc)})}
 const bdg=c=>{if(!c)return '';const v=+c.v||0;return c.bt==='m'?(v?v+' جنيه · شهري':'شهري'):c.bt==='y'?(v?v+' جنيه · سنوي':'سنوي'):c.bt==='w'?'ضمان'+(c.wd?' حتى '+dm(c.wd):''):''};
 function shRender(){const q=norm($('shq').value).split(/\s+/).filter(Boolean),m=ym(),dm2={},CM={};C.forEach(x=>CM[x.c]=x);
  (shOn()?(RDok?RD.concat(L('rptpend')||[]):RD.concat(L('rptdone')||[],L('rptpend')||[])):(L('rptdone')||[])).filter(x=>x.m===m).forEach(x=>{dm2[x.c]=x});
@@ -278,7 +280,7 @@ $('im').onclick=async()=>{if(!commit())return;logDone();toast('جاري تجهي
 $('imx').onclick=()=>{$('imw').style.display='none'};
 $('sb').onclick=async()=>{$('shw').style.display='block';$('shm').textContent=new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'});
  $('shn').textContent=shOn()?'الشيت المشترك شغال: بتشوف صيانات كل الفنيين':'الشيت المشترك مقفول: بتشوف اللي عملته من موبايلك بس';shRender();
- if(shOn()){await flush();try{const r=await fetch(SH.url+(SH.url.includes('?')?'&':'?')+'m='+ym()+'&v='+Date.now(),{cache:'no-store'}),t=await r.text();let d;try{d=JSON.parse(t)}catch(x){throw new Error('الرد مش من الجدول، اتأكد إن الرابط آخره /exec والوصول "أي شخص"')}
+ if(shOn()){await flush();try{const d=await jget(SH.url+(SH.url.includes('?')?'&':'?')+'m='+ym());
  if(!Array.isArray(d))throw new Error('رد غير متوقع');RD=d;RDok=true;L('rptrd',d);shRender();$('shn').textContent='متصل بالجدول ✓ (صيانات هذا الشهر في الجدول: '+d.length+')'+(fe?' | '+fe:'')}
  catch(e){RDok=false;shRender();$('shn').textContent='تعذر الاتصال بالجدول: '+(e.message||'')+(fe?' | '+fe:'')}}};
 $('shx').onclick=()=>{$('shw').style.display='none'};$('shq').oninput=shRender;
