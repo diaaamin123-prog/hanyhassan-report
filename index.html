@@ -102,6 +102,7 @@ body:not(.adm) .ad{display:none!important}
 <div id="ef" style="display:none">
 <small class="l" id="ecode"></small>
 <small class="l">الاسم</small><input id="en">
+<small class="l">رقم الخط</small><input id="el" inputmode="numeric">
 <small class="l">العنوان</small><input id="ea">
 <small class="l">التليفون (افصل بمسافة)</small><input id="ep" dir="ltr">
 <small class="l">لينك اللوكيشن (سيبه فاضي لو مفيش)</small><input id="em" dir="ltr" placeholder="https://maps.app.goo.gl/...">
@@ -194,10 +195,10 @@ function eSearch(){const w=norm($('eq').value).split(/\s+/).filter(Boolean);if(!
  let h='',k=0;for(let i=0;i<C.length&&k<8;i++){if(w.every(x=>NC[i].includes(x))){k++;h+='<div class="it" data-e="'+i+'"><b>'+C[i].c+'</b><span>'+esc(C[i].n)+'</span></div>'}}
  $('eres').innerHTML=h||'<small class="l">مفيش نتائج</small>'}
 $('eq').oninput=eSearch;
-$('eres').onclick=e=>{const d=e.target.closest('.it');if(!d)return;ec=C[+d.dataset.e];$('ef').style.display='block';$('ecode').textContent='الكود: '+ec.c;$('en').value=ec.n;$('ea').value=ec.a||'';$('ep').value=(ec.p||[]).map(x=>x[0]).join(' ');$('em').value=ec.m||'';$('ev').value=ec.v||'';$('et').value=ec.bt||'';$('ewd').value=ec.wd||'';$('ent').value=ec.nt||'';$('ect').value=ec.ct||'';$('epf').value=ec.pf||'';$('ept').value=ec.pt||'';tg('e');$('eres').innerHTML='';$('eq').value=''};
+$('eres').onclick=e=>{const d=e.target.closest('.it');if(!d)return;ec=C[+d.dataset.e];$('ef').style.display='block';$('ecode').textContent='الكود: '+ec.c;$('en').value=ec.n;$('ea').value=ec.a||'';$('ep').value=(ec.p||[]).map(x=>x[0]).join(' ');$('em').value=ec.m||'';$('el').value=ec.l||'';$('ev').value=ec.v||'';$('et').value=ec.bt||'';$('ewd').value=ec.wd||'';$('ent').value=ec.nt||'';$('ect').value=ec.ct||'';$('epf').value=ec.pf||'';$('ept').value=ec.pt||'';tg('e');$('eres').innerHTML='';$('eq').value=''};
 $('esv').onclick=()=>{if(!ec)return;const old=ec.p||[];
  const p=($('ep').value.match(/\d{8,}/g)||[]).map(v=>[v,(old.find(o=>o[0]===v)||[])[1]||'']);
- const patch={n:$('en').value.trim()||ec.n,a:$('ea').value.trim(),p,m:mlink($('em').value),v:+$('ev').value||0,bt:$('et').value,wd:$('ewd').value,nt:$('ent').value.trim(),ct:$('ect').value,pf:$('epf').value,pt:$('ept').value};
+ const patch={l:+$('el').value||ec.l,n:$('en').value.trim()||ec.n,a:$('ea').value.trim(),p,m:mlink($('em').value),v:+$('ev').value||0,bt:$('et').value,wd:$('ewd').value,nt:$('ent').value.trim(),ct:$('ect').value,pf:$('epf').value,pt:$('ept').value};
  const xi=X.findIndex(x=>x.c===ec.c);
  if(xi>=0)Object.assign(X[xi],patch);else MD[ec.c]=Object.assign(MD[ec.c]||{},patch);
  L('rptx',X);L('rptm',MD);rb();$('ef').style.display='none';ec=null;xR();toast('اتحفظ، انشر عشان يوصل للكل')};
