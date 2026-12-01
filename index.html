@@ -254,14 +254,14 @@ async function flush(){if(fl||!shOn())return;fl=true;fe='';try{let p=L('rptpend'
 function jget(u){return new Promise((ok,no)=>{const n='jp'+Date.now(),sc=document.createElement('script'),end=()=>{clearTimeout(tm);delete window[n];sc.remove()},tm=setTimeout(()=>{end();no(new Error('انتهت المهلة'))},15000);
  window[n]=d=>{end();ok(d)};sc.onerror=()=>{end();no(new Error('الرد مش من الجدول، اتأكد إن الرابط آخره /exec والوصول "أي شخص"'))};sc.src=u+'&cb='+n+'&v='+Date.now();document.head.appendChild(sc)})}
 const mi=x=>{const a=(x||'').split('-').map(Number);return a[0]*12+(a[1]||1)},fm=x=>{const a=(x||'').split('-');return a[1]+'/'+a[0]},CTL={y:'سنوي',h:'نصف سنوي',q:'ربع سنوي',o:'مدة خاصة'};
-function stt(c){if(!c)return null;const e=c.bt==='y'?c.pt:c.bt==='w'?(c.wd||'').slice(0,7):'';if(!/^\d{4}-\d\d$/.test(e||''))return null;const d=mi(e)-mi(ym());return{e,k:d<=0?'due':d===1?'warn':'ok'}}
+function stt(c){if(!c)return null;const e=c.bt==='y'?c.pt:c.bt==='w'?(c.wd||'').slice(0,7):'';if(!/^\d{4}-\d\d$/.test(e||''))return null;const d=mi(e)-mi(ym());return{e,k:d<0?'due':d===0?'warn':'ok'}}
 const amt=c=>{const v=+c.v||0;if(c.bt==='y'||c.bt==='w'){const s=stt(c);return s&&s.k==='due'?v:0}return v},needsCol=c=>{if(c.bt==='y'||c.bt==='w'){const s=stt(c);return !!s&&s.k==='due'}return true};
 const bdg=c=>{if(!c)return '';const v=+c.v||0;return c.bt==='m'?(v?v+' جنيه · شهري':'شهري'):c.bt==='y'?(v?v+' جنيه · ':'')+(CTL[c.ct]||'سنوي')+(c.pf&&c.pt?' ('+fm(c.pf)+' - '+fm(c.pt)+')':''):c.bt==='w'?'ضمان'+(c.wd?' حتى '+dm(c.wd):''):''};
 function selX(){if(!cur){$('selx').innerHTML='';return}const c=cur,s=stt(c),m=ym();let h=bdg(c)?'<div style="margin-top:6px"><b>💰 '+esc(bdg(c))+'</b></div>':'';
  if(s){const y=c.bt==='y',a=amt(c),mon=a?' — المبلغ: '+a+' جنيه':'',src=(shOn()&&RDok)?RD:(L('rptdone')||[]),rc=S.col||src.some(x=>x.m===m&&x.c===c.c&&x.col);let bg,fg,t;
   if(s.k==='due'&&rc){bg='#e3f4e6';fg='#1b6b2a';t='✅ تم تحصيل المبلغ هذا الشهر'+(ADM?' — سجّل الفترة الجديدة من تعديل العميل':' — الأدمن هيسجل الفترة الجديدة')}
   else if(s.k==='due'){bg='#fde3e3';fg='#b00020';t=y?'🔴 انتهت الفترة ('+fm(s.e)+')، لازم يتحصل من العميل مبلغ التجديد'+mon:'🔴 انتهى الضمان ('+fm(s.e)+')، ابدأ التحصيل من العميل'+mon}
-  else if(s.k==='warn'){bg='#fff1db';fg='#a85a00';t=y?'🟠 تنتهي الفترة الشهر القادم ('+fm(s.e)+')، استعد للتجديد والتحصيل':'🟠 الضمان ينتهي الشهر القادم ('+fm(s.e)+')، استعد لبدء التحصيل'}
+  else if(s.k==='warn'){bg='#fff1db';fg='#a85a00';t=y?'🟠 آخر شهر في الفترة ('+fm(s.e)+')، بلّغ العميل بالتجديد والتحصيل':'🟠 آخر شهر في الضمان ('+fm(s.e)+')، بلّغ العميل ببدء التحصيل'}
   else{bg='#e8f6ea';fg='#1b6b2a';t=y?'🟢 ساري حتى '+fm(s.e)+(CTL[c.ct]?' ('+CTL[c.ct]+')':''):'🟢 ضمان ساري حتى '+dm(c.wd)}
   h+='<div style="margin-top:6px;padding:7px 10px;border-radius:8px;font-weight:700;background:'+bg+';color:'+fg+'">'+t+'</div>'}
  if(c.nt)h+='<div style="margin-top:6px;background:#fff6d6;border-radius:8px;padding:6px 10px">📌 '+esc(c.nt)+'</div>';
