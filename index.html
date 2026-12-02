@@ -133,7 +133,7 @@ const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEB
 const TY=['صيانة دورية','عطل','تحصيل','معاينة','انهاء ضمان'];
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/[\u064B-\u0652]/g,'');
-function rb(){C=C0.filter(x=>!DL.includes(x.c)).map(x=>MD[x.c]?Object.assign({},x,MD[x.c]):x).concat(X);NC=C.map(x=>norm(x.c+' '+x.n+' '+x.a+' '+(x.p||[]).map(y=>y[0]).join(' ')))}
+function rb(){C=C0.filter(x=>!DL.includes(x.c)).map(x=>MD[x.c]?Object.assign({},x,MD[x.c]):x).concat(X.filter(x=>!C0.some(o=>o.c===x.c)));NC=C.map(x=>norm(x.c+' '+x.n+' '+x.a+' '+(x.p||[]).map(y=>y[0]).join(' ')))}
 const mlink=v=>{const m=String(v||'').match(/https?:\/\/[^\s]+/);return m?m[0]:''};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
