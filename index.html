@@ -182,7 +182,11 @@ function text(){const c=cur||{};return ['*كارت متابعة صيانة – �
 $('dt').onchange=()=>{S.date=$('dt').value;sv();cardR()};$('nd').onchange=()=>{S.ndate=$('nd').value;sv();cardR()};
 $('nw').oninput=()=>{S.now=$('nw').value;sv();cardR()};
 $('rc').oninput=()=>{S.rcpt=$('rc').value;sv();cardR()};
-$('wa').onclick=()=>{if(!commit())return;window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank');logDone()};
+const WA_ADMIN='';
+function waNum(){let n=String(WA_ADMIN||(typeof R!=='undefined'&&R&&R.wa)||'').replace(/\D/g,'');if(!n){try{n=String(localStorage.getItem('wanum')||'').replace(/\D/g,'')}catch(e){}}
+ if(!n){const p=prompt('اكتب رقم واتساب الإدارة (مثال 01012345678)');if(p===null)return '';n=p.replace(/\D/g,'');if(n){try{localStorage.setItem('wanum',n)}catch(e){}}}
+ n=n.replace(/^00/,'');if(/^0\d{10}$/.test(n))n='2'+n;else if(/^1\d{9}$/.test(n))n='20'+n;return n}
+$('wa').onclick=()=>{if(!commit())return;const n=waNum();if(n.length<11){toast('رقم واتساب الإدارة غير مسجل');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text()),'_blank');logDone()};
 $('cp').onclick=async()=>{if(!commit())return;try{await navigator.clipboard.writeText(text());toast('تم النسخ')}catch(e){toast('تعذر النسخ')}};
 $('pr').onclick=()=>{if(!commit())return;logDone();const old=document.title;document.title=(cur.c+' - '+cur.n).replace(/[\/:*?"<>|]/g,'-');const rs=()=>{document.title=old;removeEventListener('afterprint',rs)};addEventListener('afterprint',rs);print()};
 $('nw2').onclick=()=>{if(!confirm('بدء متابعة جديدة؟'))return;cur=null;qn=0;Object.assign(S,{col:false,rcpt:'',type:'',ntype:'',date:today(),ndate:'',prev:'',now:'',cc:'',tech:''});fill();sel();gate();sv()};
