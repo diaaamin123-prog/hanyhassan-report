@@ -84,7 +84,8 @@ body:not(.adm) .ad{display:none!important}
 
 <div class="btns">
 <button class="w" id="im">إرسال صورة للواتساب</button>
-<button class="w" id="wa">إرسال واتساب للإدارة</button>
+<button class="w" id="wam">إرسال لجروب الصيانة</button>
+<button class="w" id="waf">إرسال لجروب الأعطال</button>
 <button class="g" id="cp">نسخ النص</button><button class="g" id="pr">حفظ PDF / طباعة</button>
 <button class="r" style="grid-column:1/3" id="nw2">متابعة جديدة</button>
 </div>
@@ -115,6 +116,10 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">رابط Google Apps Script</small><input id="shu" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec">
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="shon" type="checkbox" style="width:auto"> تفعيل الشيت المشترك لكل الفنيين</label>
 <small class="l">رابط Apps Script لشيت الأعطال (اختياري)</small><input id="shfu" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"><button id="shs" style="width:100%;margin-top:8px">حفظ إعداد الشيت</button></div>
+<div class="bx ad"><h2>جروبات الواتساب</h2>
+<small class="l">لينك جروب الصيانة</small><input id="gml" dir="ltr" placeholder="https://chat.whatsapp.com/...">
+<small class="l">لينك جروب الأعطال</small><input id="gfl" dir="ltr" placeholder="https://chat.whatsapp.com/...">
+<button id="gls" style="width:100%;margin-top:8px">حفظ لينكات الجروبات</button><small class="l">لتغيير جروب: امسح اللينك القديم واكتب الجديد واحفظ، وبعدها اضغط نشر للجميع.</small></div>
 <div class="bx ad"><h2>الفنيين</h2><div class="row"><input id="tn" placeholder="اسم الفني"><button id="tadd" style="flex:0 0 auto">إضافة</button></div><div id="tlist"></div></div>
 <div class="bx ad"><h2>نشر للجميع</h2>
 <small class="l">مشروع المقايسات على GitHub</small><input id="gh" dir="ltr">
@@ -182,11 +187,13 @@ function text(){const c=cur||{};return ['*كارت متابعة صيانة – �
 $('dt').onchange=()=>{S.date=$('dt').value;sv();cardR()};$('nd').onchange=()=>{S.ndate=$('nd').value;sv();cardR()};
 $('nw').oninput=()=>{S.now=$('nw').value;sv();cardR()};
 $('rc').oninput=()=>{S.rcpt=$('rc').value;sv();cardR()};
-const WA_ADMIN='';
-function waNum(){let n=String(WA_ADMIN||(typeof R!=='undefined'&&R&&R.wa)||'').replace(/\D/g,'');if(!n){try{n=String(localStorage.getItem('wanum')||'').replace(/\D/g,'')}catch(e){}}
- if(!n){const p=prompt('اكتب رقم واتساب الإدارة (مثال 01012345678)');if(p===null)return '';n=p.replace(/\D/g,'');if(n){try{localStorage.setItem('wanum',n)}catch(e){}}}
- n=n.replace(/^00/,'');if(/^0\d{10}$/.test(n))n='2'+n;else if(/^1\d{9}$/.test(n))n='20'+n;return n}
-$('wa').onclick=()=>{if(!commit())return;const n=waNum();if(n.length<11){toast('رقم واتساب الإدارة غير مسجل');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text()),'_blank');logDone()};
+const gOk=u=>/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+/.test(u||'');
+async function sendGrp(k,nm){if(!commit())return;const u=((SH&&SH[k])||'').trim();if(!gOk(u)){toast('لينك '+nm+' غير مسجل، الأدمن يسجله من الإعدادات');return}
+ let ok=false;try{await navigator.clipboard.writeText(text());ok=true}catch(e){}
+ toast(ok?'تم نسخ التقرير، الصقه في '+nm:'تعذر النسخ، استخدم زر نسخ النص');window.open(u,'_blank');logDone()}
+$('wam').onclick=()=>sendGrp('gm','جروب الصيانة');
+$('waf').onclick=()=>sendGrp('gf','جروب الأعطال');
+$('gls').onclick=()=>{const m=$('gml').value.trim(),f=$('gfl').value.trim();if(m&&!gOk(m))return toast('لينك الصيانة لازم يبدأ بـ https://chat.whatsapp.com/');if(f&&!gOk(f))return toast('لينك الأعطال لازم يبدأ بـ https://chat.whatsapp.com/');SH=Object.assign({},SH,{gm:m,gf:f});L('rptsh',SH);toast('اتحفظ، اضغط نشر للجميع عشان يوصل لكل الفنيين')};
 $('cp').onclick=async()=>{if(!commit())return;try{await navigator.clipboard.writeText(text());toast('تم النسخ')}catch(e){toast('تعذر النسخ')}};
 $('pr').onclick=()=>{if(!commit())return;logDone();const old=document.title;document.title=(cur.c+' - '+cur.n).replace(/[\/:*?"<>|]/g,'-');const rs=()=>{document.title=old;removeEventListener('afterprint',rs)};addEventListener('afterprint',rs);print()};
 $('nw2').onclick=()=>{if(!confirm('بدء متابعة جديدة؟'))return;cur=null;qn=0;Object.assign(S,{col:false,rcpt:'',type:'',ntype:'',date:today(),ndate:'',prev:'',now:'',cc:'',tech:''});fill();sel();gate();sv()};
@@ -332,8 +339,8 @@ $('sb').onclick=async()=>{$('shw').style.display='block';$('shm').textContent=ne
  if(!Array.isArray(d))throw new Error('رد غير متوقع');RD=d;RDok=true;L('rptrd',d);shRender();$('shn').textContent='متصل بالجدول ✓ (صيانات هذا الشهر في الجدول: '+d.length+')'+(fe?' | '+fe:'')}
  catch(e){RDok=false;shRender();$('shn').textContent='تعذر الاتصال بالجدول: '+(e.message||'')+(fe?' | '+fe:'')}}};
 $('shx').onclick=()=>{$('shw').style.display='none'};$('shq').oninput=shRender;
-$('shu').value=SH.url||'';$('shfu').value=SH.fu||'';$('shon').checked=!!SH.on;
-$('shs').onclick=()=>{const u=$('shu').value.trim(),on=$('shon').checked;if(on&&!/^https:\/\//.test(u))return toast('اكتب رابط الشيت الأول');const fu=$('shfu').value.trim();if(fu&&!/^https:\/\//.test(fu))return toast('رابط الأعطال لازم يبدأ بـ https');SH={url:u,on,fu};L('rptsh',SH);toast('اتحفظ، انشر عشان يوصل لكل الفنيين');flush()};
+$('shu').value=SH.url||'';$('gml').value=SH.gm||'';$('gfl').value=SH.gf||'';$('shfu').value=SH.fu||'';$('shon').checked=!!SH.on;
+$('shs').onclick=()=>{const u=$('shu').value.trim(),on=$('shon').checked;if(on&&!/^https:\/\//.test(u))return toast('اكتب رابط الشيت الأول');const fu=$('shfu').value.trim();if(fu&&!/^https:\/\//.test(fu))return toast('رابط الأعطال لازم يبدأ بـ https');SH=Object.assign({},SH,{url:u,on,fu});L('rptsh',SH);toast('اتحفظ، انشر عشان يوصل لكل الفنيين');flush()};
 addEventListener('online',flush);flush();
 function techR(){const w=$('techw');if(!TL.length){w.innerHTML='<input id="ts" placeholder="اسم الفني أو الفنيين (اختياري)" value="'+esc(S.tech||'')+'">';$('ts').oninput=()=>{S.tech=$('ts').value;sv();cardR()};return}
  const sl=(S.tech||'').split(' - ').filter(Boolean);
