@@ -121,7 +121,7 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">لينك جروب الأعطال</small><input id="gfl" dir="ltr" placeholder="https://chat.whatsapp.com/...">
 <button id="gls" style="width:100%;margin-top:8px">حفظ لينكات الجروبات</button><small class="l">لتغيير جروب: امسح اللينك القديم واكتب الجديد واحفظ، وبعدها اضغط نشر للجميع.</small></div>
 <div class="bx ad"><h2>الفنيين</h2><div class="row"><input id="tn" placeholder="اسم الفني"><button id="tadd" style="flex:0 0 auto">إضافة</button></div><div id="tlist"></div></div>
-<div class="bx ad"><h2>نشر للجميع <small style="font-weight:400;color:var(--mu)">· إصدار 19-12-ج</small></h2>
+<div class="bx ad"><h2>نشر للجميع <small style="font-weight:400;color:var(--mu)">· إصدار 19-12-د</small></h2>
 <small class="l">مشروع المقايسات على GitHub</small><input id="gh" dir="ltr">
 <small class="l">GitHub token</small><input id="tk" type="password" dir="ltr">
 <button class="w" id="pub" style="width:100%;margin-top:8px">نشر العملاء والمستخدمين</button></div>
@@ -354,7 +354,7 @@ $('tadd').onclick=()=>{const n=$('tn').value.trim();if(!n)return;if(TL.includes(
 document.addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.dt;if(i!=null){TL.splice(+i,1);L('rpttl',TL);tR();techR()}});
 admR();fill();sel();gate();
 fetch(location.origin+'/hanyhassan/prices.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items){R=d;L('estremote',d);gate()}}).catch(()=>{});
-fetch(location.origin+'/hanyhassan/customers.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{let dirty=false,lv=0;try{dirty=localStorage.getItem('rptdirty')==='1';lv=+localStorage.getItem('rptver')||0}catch(e){}if(d&&d.list&&!ADM&&!dirty&&!(d.v&&lv&&d.v<lv)){LOADING=true;try{if(d.v)localStorage.setItem('rptver',String(d.v))}catch(e){}if(d.sh){SH=d.sh;L('rptsh',SH);flush()}if(d.tl){TL=d.tl;L('rpttl',TL);techR()}X=d.list;DL=d.del||[];MD=d.mod||{};L('rptx',X);L('rptd',DL);L('rptm',MD);rb();xR();LOADING=false}}).catch(()=>{LOADING=false});
+fetch(location.origin+'/hanyhassan/customers.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{let dirty=false,lv=0;try{dirty=localStorage.getItem('rptdirty')==='1';lv=+localStorage.getItem('rptver')||0}catch(e){}if(d&&d.list&&!ADM&&!dirty&&!(lv&&(!d.v||d.v<lv))){LOADING=true;try{if(d.v)localStorage.setItem('rptver',String(d.v))}catch(e){}if(d.sh){SH=d.sh;L('rptsh',SH);flush()}if(d.tl){TL=d.tl;L('rpttl',TL);techR()}X=d.list;DL=d.del||[];MD=d.mod||{};L('rptx',X);L('rptd',DL);L('rptm',MD);rb();xR();LOADING=false}}).catch(()=>{LOADING=false});
 </script>
 </body>
 </html>
