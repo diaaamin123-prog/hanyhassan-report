@@ -121,7 +121,7 @@ body:not(.adm) .ad{display:none!important}
 <small class="l">لينك جروب الأعطال</small><input id="gfl" dir="ltr" placeholder="https://chat.whatsapp.com/...">
 <button id="gls" style="width:100%;margin-top:8px">حفظ لينكات الجروبات</button><small class="l">لتغيير جروب: امسح اللينك القديم واكتب الجديد واحفظ، وبعدها اضغط نشر للجميع.</small></div>
 <div class="bx ad"><h2>الفنيين</h2><div class="row"><input id="tn" placeholder="اسم الفني"><button id="tadd" style="flex:0 0 auto">إضافة</button></div><div id="tlist"></div></div>
-<div class="bx ad"><h2>نشر للجميع <small style="font-weight:400;color:var(--mu)">· إصدار 19-12-د</small></h2>
+<div class="bx ad"><h2>نشر للجميع <small style="font-weight:400;color:var(--mu)">· إصدار 19-12-و</small></h2>
 <small class="l">مشروع المقايسات على GitHub</small><input id="gh" dir="ltr">
 <small class="l">GitHub token</small><input id="tk" type="password" dir="ltr">
 <button class="w" id="pub" style="width:100%;margin-top:8px">نشر العملاء والمستخدمين</button></div>
@@ -141,7 +141,7 @@ const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEB
 const TY=['صيانة دورية','عطل','تحصيل'];
 const $=id=>document.getElementById(id);
 const norm=s=>(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/[\u064B-\u0652]/g,'');
-function rb(){C=C0.filter(x=>!DL.includes(x.c)).map(x=>MD[x.c]?Object.assign({},x,MD[x.c]):x).concat(X.filter(x=>!C0.some(o=>o.c===x.c)));NC=C.map(x=>norm(x.c+' '+x.n+' '+x.a+' '+(x.p||[]).map(y=>y[0]).join(' ')));if(typeof cur!=='undefined'&&cur){const n=C.find(x=>x.c===cur.c);if(n&&n!==cur){cur=n;try{sel();cardR()}catch(e){}}}}
+function rb(){C=C0.filter(x=>!DL.includes(x.c)).map(x=>MD[x.c]?Object.assign({},x,MD[x.c]):x).concat(X.filter(x=>DL.includes(x.c)||!C0.some(o=>o.c===x.c)));NC=C.map(x=>norm(x.c+' '+x.n+' '+x.a+' '+(x.p||[]).map(y=>y[0]).join(' ')));if(typeof cur!=='undefined'&&cur){const n=C.find(x=>x.c===cur.c);if(n&&n!==cur){cur=n;try{sel();cardR()}catch(e){}}}}
 const mlink=v=>{v=String(v||'').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-1632);let m=v.match(/https?:\/\/[^\s]+/);if(m)return m[0];
  m=v.match(/(?:[\w-]+\.)+[a-z]{2,}\/[^\s]+/i);if(m)return 'https://'+m[0];
  m=v.match(/(-?\d{1,3}\.\d+)\s*[,،]\s*(-?\d{1,3}\.\d+)/);if(m)return 'https://www.google.com/maps?q='+m[1]+','+m[2];return ''};
@@ -217,11 +217,11 @@ $('esv').onclick=()=>{if(!ec)return;if($('em').value.trim()&&!mlink($('em').valu
  const p=($('ep').value.match(/\d{8,}/g)||[]).map(v=>[v,(old.find(o=>o[0]===v)||[])[1]||'']);
  const patch={l:+$('el').value||ec.l,n:$('en').value.trim()||ec.n,a:$('ea').value.trim(),p,m:mlink($('em').value),v:+$('ev').value||0,bt:$('et').value,wd:$('ewd').value,nt:$('ent').value.trim(),ct:$('ect').value,pf:$('epf').value,pt:$('ept').value};
  const xi=X.findIndex(x=>x.c===ec.c);
- if(xi>=0)Object.assign(X[xi],patch);else MD[ec.c]=Object.assign(MD[ec.c]||{},patch);
+ const inC0=C0.some(o=>o.c===ec.c);if(xi>=0)Object.assign(X[xi],patch);if(inC0||xi<0)MD[ec.c]=Object.assign(MD[ec.c]||{},patch);
  L('rptx',X);L('rptm',MD);rb();$('ef').style.display='none';ec=null;xR();toast(patch.m?'اتحفظ مع اللوكيشن ✓ — انشر عشان يوصل للكل':'اتحفظ (من غير لوكيشن) — انشر عشان يوصل للكل')};
 $('edl').onclick=()=>{if(!ec||!confirm('حذف العميل: '+ec.n+'؟'))return;
  const xi=X.findIndex(x=>x.c===ec.c);
- if(xi>=0)X.splice(xi,1);else if(!DL.includes(ec.c))DL.push(ec.c);
+ if(xi>=0)X.splice(xi,1);if((xi<0||C0.some(o=>o.c===ec.c))&&!DL.includes(ec.c))DL.push(ec.c);
  L('rptx',X);L('rptd',DL);rb();$('ef').style.display='none';ec=null;xR();dR();toast('اتحذف، انشر عشان يوصل للكل')};
 function dR(){$('dlist').innerHTML=DL.length?'<small class="l">المحذوفين (استرجاع)</small>'+DL.map(c=>{const o=C0.find(x=>x.c===c);return '<div class="it" data-rs="'+c+'"><b>'+c+'</b><span>'+esc(o?o.n:'')+'</span><button style="padding:4px 10px">استرجاع</button></div>'}).join(''):''}
 $('dlist').onclick=e=>{const d=e.target.closest('[data-rs]');if(!d)return;DL=DL.filter(x=>x!==d.dataset.rs);L('rptd',DL);rb();dR()};
@@ -237,7 +237,7 @@ document.addEventListener('click',e=>{const t=e.target;
 $('xadd').onclick=()=>{const c=$('xc').value.trim(),n=$('xn').value.trim();if(!/^\d{3,6}$/.test(c)||!n)return toast('اكتب الكود (أرقام) والاسم');
  if(C.some(x=>x.c===c))return toast('الكود ده موجود قبل كده');
  const p=($('xp').value.match(/\d{8,}/g)||[]).map(v=>[v,'']);
- const o={c,n,a:$('xa').value.trim(),l:$('xl').value.trim()||'—'};if(p.length)o.p=p;const mm=mlink($('xm').value);if(mm)o.m=mm;o.v=+$('xv').value||0;o.bt=$('xt').value;o.wd=$('xwd').value;o.nt=$('xnt').value.trim();o.ct=$('xct').value;o.pf=$('xpf').value;o.pt=$('xpt').value;
+ delete MD[c];L('rptm',MD);const o={c,n,a:$('xa').value.trim(),l:$('xl').value.trim()||'—'};if(p.length)o.p=p;const mm=mlink($('xm').value);if(mm)o.m=mm;o.v=+$('xv').value||0;o.bt=$('xt').value;o.wd=$('xwd').value;o.nt=$('xnt').value.trim();o.ct=$('xct').value;o.pf=$('xpf').value;o.pt=$('xpt').value;
  X.push(o);L('rptx',X);rb();xR();['xc','xl','xn','xa','xp','xm','xv','xwd','xnt','xt','xct','xpf','xpt'].forEach(i=>$(i).value='');toast('تمت الإضافة، انشر عشان توصل للكل')};
 $('uadd').onclick=async()=>{const n=$('un').value.trim(),c=$('uc').value.trim();if(!n||c.length<6)return toast('الاسم وكود 6 على الأقل');
  const h=await sha(c);if(!h)return toast('المتصفح مش بيدعم التشفير هنا');
